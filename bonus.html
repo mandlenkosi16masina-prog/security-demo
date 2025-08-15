@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bonus Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: linear-gradient(135deg, #ff9800, #ffc107);
+      color: white;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 30px auto;
+      background-color: rgba(255, 255, 255, 0.95);
+      color: black;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+
+    h2 {
+      color: #1e90ff;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+      color: #005f73;
+    }
+
+    select, input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background-color: #1e90ff;
+      color: white;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #005f73;
+    }
+
+    #result {
+      margin-top: 20px;
+      font-size: 1.2rem;
+      color: #ff7b54;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Bonus Calculator</h2>
+
+    <label>Select Employee:</label>
+    <select id="employeeSelect" required>
+      <option value="">Select Employee</option>
+    </select>
+
+    <label>Year:</label>
+    <select id="year">
+      <option value="2023">2023</option>
+      <option value="2024">2024</option>
+      <option value="2025" selected>2025</option>
+    </select>
+
+    <label>Hours Missed:</label>
+    <input type="number" id="hoursMissed" min="0">
+
+    <button onclick="calculateBonus()">Calculate Bonus</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const employeeDropdown = document.getElementById("employeeSelect");
+    const employees = JSON.parse(localStorage.getItem("employees")) || [];
+
+    employees.forEach(emp => {
+      const option = document.createElement("option");
+      option.value = emp.name;
+      option.textContent = `${emp.name} (${emp.position})`;
+      employeeDropdown.appendChild(option);
+    });
+
+    function calculateBonus() {
+      const employeeName = employeeDropdown.value;
+      const year = parseInt(document.getElementById("year").value);
+      const hoursMissed = parseInt(document.getElementById("hoursMissed").value) || 0;
+
+      if (!employeeName) {
+        document.getElementById("result").innerHTML = "Please select employee.";
+        return;
+      }
+
+      const selectedEmployee = employees.find(emp => emp.name === employeeName);
+      const position = selectedEmployee.position;
+
+      // Salaries by year and position
+      const salaryByPosition = {
+        "Security Officer": {2023: 5726, 2024: 6096, 2025: 6514},
+        "Supervisor": {2023: 6330, 2024: 6700, 2025: 7118}
+      };
+
+      const basicSalary = salaryByPosition[position][year];
+      const hourlyRate = basicSalary / (26*12);
+      const deduction = hourlyRate * hoursMissed;
+      const finalBonus = Math.round((basicSalary - deduction) * 100)/100;
+
+      document.getElementById("result").innerHTML = 
+        `<strong>${employeeName} (${position})</strong><br>Year: ${year}<br>Bonus: R${finalBonus.toFixed(2)}`;
+    }
+  </script>
+</body>
+</html>
