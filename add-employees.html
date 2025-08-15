@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Employees</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: linear-gradient(135deg, #ff6f61, #ffca28);
+      color: white;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 30px auto;
+      background-color: rgba(255, 255, 255, 0.95);
+      color: black;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+
+    h2 {
+      color: #1e90ff;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+      color: #005f73;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background-color: #1e90ff;
+      color: white;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #005f73;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+    }
+
+    li {
+      background-color: #ffeb3b;
+      color: black;
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    li button {
+      background-color: #ff1744;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
+    li button:hover {
+      background-color: #d50000;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Add Employees</h2>
+
+    <label>Name:</label>
+    <input type="text" id="empName" placeholder="Employee Name">
+
+    <label>Position:</label>
+    <select id="empPosition">
+      <option value="Security Officer">Security Officer</option>
+      <option value="Supervisor">Supervisor</option>
+    </select>
+
+    <button onclick="addEmployee()">Add Employee</button>
+
+    <ul id="employeeList"></ul>
+  </div>
+
+  <script>
+    const employeeList = document.getElementById("employeeList");
+    let employees = JSON.parse(localStorage.getItem("employees")) || [];
+
+    function displayEmployees() {
+      employeeList.innerHTML = "";
+      employees.forEach((emp, index) => {
+        const li = document.createElement("li");
+        li.innerHTML = `${emp.name} (${emp.position}) 
+          <button onclick="removeEmployee(${index})">Remove</button>`;
+        employeeList.appendChild(li);
+      });
+      localStorage.setItem("employees", JSON.stringify(employees));
+    }
+
+    function addEmployee() {
+      const name = document.getElementById("empName").value.trim();
+      const position = document.getElementById("empPosition").value;
+
+      if (name === "") {
+        alert("Please enter employee name.");
+        return;
+      }
+
+      employees.push({name, position});
+      displayEmployees();
+
+      document.getElementById("empName").value = "";
+    }
+
+    function removeEmployee(index) {
+      employees.splice(index, 1);
+      displayEmployees();
+    }
+
+    // Load existing employees on page load
+    displayEmployees();
+  </script>
+</body>
+</html>
